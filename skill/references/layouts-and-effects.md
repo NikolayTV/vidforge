@@ -4,7 +4,7 @@
 
 | Layout | Canvas | Best for | Camera behavior | Captions |
 |---|---|---|---|---|
-| `docs-16x9` | `1920×1080` | Help Center articles, product docs, YouTube | Gentle focus zoom (`1.0× → 1.22×`) centered on active `bbox`, relaxing between steps; branded frame + step pill + progress bar | Auto-placed bottom or top (`--no-captions` available when using external `.vtt` `<track>`) |
+| `docs-16x9` | `1920×1080` | Help Center articles, product docs, YouTube | Gentle focus zoom (`1.0× → 1.20×`) centered on active `bbox`, relaxing between steps; branded frame + step pill + progress bar | **Clean by default** (`burnCaptions: false`) so HTML5 `<track>` `.vtt` subtitles never double up; pass `--captions` to burn in |
 | `social-9x16` | `1080×1920` | Reels, Shorts, TikTok, mobile onboarding | Title header at top; dynamic follow-cam zoom (`1.75× → 2.05×`) panning across desktop capture toward active `bbox` (or `1.0× → 1.15×` when captured with `--viewport mobile`) | Bold word-highlighted captions in lower safe zone |
 | `raw-16x9` | `1920×1080` | Technical demos, compliance recordings | `1.0×` full-bleed, no backdrop or step pills; crisp vector cursor + click ripple | Auto-placed bottom or top |
 

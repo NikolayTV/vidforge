@@ -171,6 +171,7 @@ node $VF cover ./videos/<slug> --prompt "Minimal dark SaaS illustration of a kno
 
 ## Troubleshooting & Gotchas
 
+- **Double subtitles in Help Center `<video>`:** Never combine burned-in captions (`--captions`) with an enabled `<track default>` subtitle track. `docs-16x9` defaults to clean video (`burnCaptions: false`) + `.vtt` sidecars; `social-9x16` defaults to burned word-highlighted captions.
 - **Dashboard UI stayed in English during `--lang ru`:** Server user settings (`GET /users/me`) overrode `localStorage`. Intercept the profile response in `video.config.mjs` `setLocale()` via `context.route(...)`.
 - **`hyperframes render` exited with `render_cancelled_parent_exited`:** Never launch `render` with `nohup ... &`; always run it as a foreground/tracked process.
 - **Static freeze-hold warning (> 2.5 s) in `approval.html`:** Audio for that language is much longer than the recorded UI step. Either tighten the narration copy in `script.yaml` or re-record audio-first (`voice` then `record --lang <lang>`).

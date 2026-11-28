@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { computeCaptionPosition, computeSchedule, generateHyperFramesHtml, computeMotionKeyframes, buildAllCues } from '../lib/build.mjs'
+import { computeCaptionPosition, computeSchedule, generateHyperFramesHtml, computeMotionKeyframes, buildAllCues, LAYOUTS } from '../lib/build.mjs'
 import { DEFAULT_BRAND } from '../lib/config.mjs'
 
 describe('builder layout, retiming, safe-zone guard, and HyperFrames invariants', () => {
@@ -86,5 +86,7 @@ describe('builder layout, retiming, safe-zone guard, and HyperFrames invariants'
         assert.ok(html.includes('data-width="1920" data-height="1080"'))
       }
     }
+    assert.equal(LAYOUTS['docs-16x9'].defaultBurnCaptions, false)
+    assert.equal(LAYOUTS['social-9x16'].defaultBurnCaptions, true)
   })
 })

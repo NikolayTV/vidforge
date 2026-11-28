@@ -29,4 +29,14 @@ describe('xAI character timestamps to word cues and WebVTT', () => {
     assert.ok(vtt.startsWith('WEBVTT\n\n'))
     assert.match(vtt, /\d{2}:\d{2}:\d{2}\.\d{3} --> \d{2}:\d{2}:\d{2}\.\d{3}/)
   })
+
+  it('test_chunking_carries_trailing_preposition_onto_next_cue', () => {
+    const words = ['Введите', 'короткое', 'название', 'записи', '—', 'одна', 'тема', 'на', 'карточку.']
+      .map((word, idx) => ({ word, start: idx * 0.4, end: (idx + 1) * 0.4 }))
+
+    const cues = chunkWordsToCues(words, { maxWords: 9, maxChars: 48 })
+
+    assert.ok(!cues[0].text.endsWith(' на'))
+    assert.ok(cues[1].text.startsWith('на '))
+  })
 })

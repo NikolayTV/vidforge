@@ -25,7 +25,13 @@ Two transports are supported automatically:
    ```bash
    export XAI_API_KEY=xai-...
    ```
+   You can also save credentials once in a gitignored `.env` at the root of this `vidforge` repo; `loadProductConfig` loads `<projectDir>/.env`, `<configDir>/.env`, and `<vidforgeRoot>/.env` automatically.
 3. **Offline / CI dry run:** pass `--mock` to `voice` or `all`.
+
+## Operating modes (see `skill/SKILL.md`)
+
+- **Feature Review Demo:** single language (`--lang ru`), full 1080p `docs-16x9 --captions --sfx`, duration matching the real feature flow (20 s up to several minutes), generated outside git (e.g. `/tmp/vidforge-demos/<slug>/`) for PR / autonomous-cycle review.
+- **Help Center / Docs Tutorial:** multi-language, clean 1080p `docs-16x9` (no burned captions by default; pairs with `.vtt` `<track>`) plus optional `social-9x16` reels with word-highlighted captions.
 
 ## Pipeline commands
 

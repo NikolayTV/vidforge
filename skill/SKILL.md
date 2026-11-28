@@ -1,18 +1,19 @@
 ---
 name: vidforge
 description: >-
-  Create scripted, reproducible product tutorial videos as code for any web
-  application: Playwright records real UI actions + element bounding boxes,
-  xAI TTS (via llm-gateway or direct XAI_API_KEY) generates multi-language
+  Create scripted, reproducible product videos as code for any web application:
+  Playwright records real UI actions + element bounding boxes, xAI TTS (via
+  llm-gateway or direct XAI_API_KEY) generates single- or multi-language
   voiceovers with native character/word timestamps and WebVTT subtitles, and
-  pinned HyperFrames compiles deterministic multi-layout MP4 videos (docs-16x9,
+  pinned HyperFrames compiles deterministic 1080p MP4 videos (docs-16x9,
   social-9x16, raw-16x9) with smooth cursor, auto-zoom, safe-zone captions,
-  optional click/step SFX, ducked background music, and automated QA. Use when
-  the user asks to create or update help-center videos, onboarding walkthroughs,
-  product tutorials, multi-language narrated demos, or vertical/landscape
-  re-renders of a UI flow — in ReplyBuddy or any other product. Not for raw
-  talking-head phone footage or Meta App Review compliance recordings (use
-  screencast for Meta App Review).
+  optional click/step SFX, ducked background music, and automated QA. Use
+  whenever the user asks for feature review videos, PR/autonomous-cycle demos
+  instead of text and screenshots, help-center tutorials, onboarding
+  walkthroughs, narrated demos, or vertical/landscape re-renders — e.g.
+  «запиши видео», «сними демо фичи», «видео-ревью», «покажи на видео, как это
+  работает», "record a demo video", "feature walkthrough", "tutorial video" —
+  in ReplyBuddy or any other product. Not for raw talking-head phone footage.
 ---
 
 # vidforge — Scripted Multi-Language Product Tutorial Videos
@@ -24,6 +25,36 @@ Detailed references inside this skill folder:
 - `references/capture-contract.md` — `stage` API, `timeline.json`, `audio.json`, locale-independent selectors
 - `references/hyperframes-rules.md` — pinned HyperFrames invariants (`fgrid`, `fromTo`, H.264, approval gate)
 - `references/layouts-and-effects.md` — `docs-16x9`, `social-9x16`, `raw-16x9`, safe-zone guard, SFX & ducked music
+
+---
+
+## Two Operating Modes
+
+Choose the mode that matches the user's request:
+
+### Mode A — Feature Review Demo (PR / autonomous-cycle / showing a finished feature)
+Use when demonstrating a new feature or fix for owner review instead of a wall of text and static screenshots:
+- **Language & quality:** single language (`--lang ru` by default unless the user works in English), **full 1080p** (`docs-16x9`, no `--draft` — sharp and pleasant to watch).
+- **Burned captions ON (`--captions`):** standalone MP4s opened in QuickTime, Telegram, or chat don't load external `.vtt` tracks, so pass `--captions` (with auto safe-zone guard) and `--sfx`.
+- **Duration:** match the feature's real acceptance flow — 20–40 s for a focused change, or **several minutes** (as many steps as needed) for complex multi-screen features. Never artificially rush or skip important states.
+- **No git pollution:** create the temporary scenario folder outside git (e.g. `/tmp/vidforge-demos/<feature-slug>/`) and point `--config` at the product's adapter (for ReplyBuddy: `frontend/help/videos/video.config.mjs`). Hand the rendered 1080p MP4 file path directly to the user.
+
+```bash
+DEMO=/tmp/vidforge-demos/<feature-slug>
+CFG=/Users/nikolaytv/workspace/buddy/frontend/help/videos/video.config.mjs
+
+node $VF record $DEMO --config $CFG --lang ru --rehearsal
+node $VF voice  $DEMO --config $CFG --lang ru
+node $VF record $DEMO --config $CFG --lang ru
+node $VF build  $DEMO --config $CFG --lang ru --layout docs-16x9 --captions --sfx
+node $VF render $DEMO --lang ru --layout docs-16x9
+```
+
+### Mode B — Help Center / Product Documentation Tutorial (published, multi-language)
+Use when publishing persistent tutorials into documentation (e.g. VitePress Help Center) or marketing:
+- **Clean 1080p video + `.vtt` tracks:** `docs-16x9` defaults to `burnCaptions: false` so HTML5 `<video><track kind="subtitles">` never produces double subtitles when switching languages.
+- **Multi-language & multi-layout:** author `script.yaml` for all target languages (`ru`, `en`, ...), keep `scenario.mjs` locale-independent, and emit `docs-16x9` (docs) + `social-9x16` (vertical reels with burned word-highlighted captions).
+- **Keep focused:** 4–6 steps, 20–45 s per single user goal; commit `scenario.mjs` + `script.yaml` under the product's `videos/` folder.
 
 ---
 
@@ -45,7 +76,7 @@ Detailed references inside this skill folder:
 node $VF doctor [projectDir]
 ```
 
-Checks Node >= 22, FFmpeg/FFprobe, pinned HyperFrames (`HF_VERSION`), built-in CC0 SFX (`click.wav`, `step.wav`), and xAI/Gateway credentials (`LLM_GATEWAY_URL` + `LLM_GATEWAY_TOKEN` or direct `XAI_API_KEY`; `--mock` works offline for pipeline verification).
+Checks Node >= 22, FFmpeg/FFprobe, pinned HyperFrames (`HF_VERSION`), built-in CC0 SFX (`click.wav`, `step.wav`), and xAI/Gateway credentials (`LLM_GATEWAY_URL` + `LLM_GATEWAY_TOKEN` or direct `XAI_API_KEY`; `--mock` works offline for pipeline verification). Placing credentials once in `/Users/nikolaytv/workspace/vidforge/.env` (gitignored) makes them available automatically across all projects and `/tmp/vidforge-demos/*` runs.
 
 ### 1. Wire the product adapter (once per product repository)
 
@@ -59,12 +90,12 @@ Copy `templates/video.config.example.mjs` to `<product-repo>/videos/video.config
 - `tts` — default xAI model (`xai/grok-tts`), `voiceByLang` (`eve`, `ara`, `rex`, `sal`, `leo`)
 - `effects` — optional `sfx` (`enabled`, `clickRelDb: -14`, `stepRelDb: -16`) and `music` (`enabled`, `file`, `baseDb: -22`, `duckDb: -32`, `fadeOutS: 0.8`)
 
-### 2. Storyboard before coding (5–7 steps, 20–45 seconds)
+### 2. Storyboard before coding
 
-Write `videos/<slug>/script.yaml` first:
-- Keep tutorials focused on **one user goal** (4–6 steps, 20–45 s total).
+Write `script.yaml` first:
+- **Mode A (Feature Review Demo):** include as many steps as the real acceptance flow needs — from 20–40 s for a focused change up to **several minutes** for a complex multi-screen feature. Single language (`ru` by default).
+- **Mode B (Help Center tutorial):** keep focused on **one user goal** (4–6 steps, 20–45 s total) and put every target language (`ru`, `en`, `es`, ...) under `languages.<lang>.steps.<step_id>`.
 - Each step sentence: **10–18 words**, active present tense, says *what to do and why* (not raw button clicks only).
-- Put every target language (`ru`, `en`, `es`, ...) under `languages.<lang>.steps.<step_id>`.
 - Do NOT use em-dashes in short social captions if they split awkwardly; keep punctuation clean so subtitle chunking lands naturally.
 
 ### 3. Write locale-independent `scenario.mjs` and rehearse
@@ -112,14 +143,14 @@ node $VF record ./videos/<slug> --lang ru --viewport mobile
 ### 6. Build layouts, effects, VTT & Approval Sheet (`build`)
 
 ```bash
-# Landscape Help Center + Vertical Social from the same recording, with UI SFX
+# Feature Review Demo (standalone MP4 with burned captions + UI SFX)
+node $VF build /tmp/vidforge-demos/<slug> --config <path/to/video.config.mjs> --lang ru --layout docs-16x9 --captions --sfx
+
+# Landscape Help Center (clean video + .vtt) + Vertical Social from the same recording, with UI SFX
 node $VF build ./videos/<slug> --lang ru --layout docs-16x9,social-9x16 --sfx
 
 # With licensed background music (auto-ducked under voice)
 node $VF build ./videos/<slug> --lang ru --layout social-9x16 --sfx --music ./assets/bed.mp3
-
-# Clean video without burned-in captions (rely on .vtt <track> in Help Center)
-node $VF build ./videos/<slug> --lang ru --layout docs-16x9 --no-captions --sfx
 ```
 
 **STOP AND CHECK THE APPROVAL GATE:**

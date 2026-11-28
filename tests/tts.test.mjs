@@ -89,6 +89,31 @@ describe('xAI TTS client and caching', () => {
       assert.equal(second.cacheHits, 2)
       assert.ok(second.manifest.steps.open.duration > 1.0)
       assert.ok(second.manifest.steps.open.words.length === 4)
+      assert.equal(second.manifest.steps.open.voiceId, 'eve')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('test_string_step_in_script_yaml_sends_valid_default_speed_not_zero', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vidforge-tts-speed-'))
+    let sentBody = null
+    try {
+      writeFileSync(
+        join(dir, 'script.yaml'),
+        'slug: s\nlanguages:\n  en:\n    steps:\n      one: Hello world.\n'
+      )
+      const mockFetch = async (_url, init) => {
+        sentBody = JSON.parse(init.body)
+        return new Response(
+          JSON.stringify({ audio: Buffer.from('x').toString('base64'), audio_format: 'mp3', duration: 1.0 }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+      }
+      await assert.rejects(
+        () => buildVoiceForLang(dir, 'en', { direct: true, xaiApiKey: 'test-key', fetchImpl: mockFetch })
+      )
+      assert.equal(sentBody.speed, 1)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

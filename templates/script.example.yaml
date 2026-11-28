@@ -1,0 +1,27 @@
+slug: my-tutorial
+# Optional per-video effects overrides:
+# effects:
+#   sfx:
+#     enabled: true
+#   music:
+#     enabled: true
+#     file: ../assets/ambient-bed.mp3
+languages:
+  en:
+    title: Create your first item
+    subtitle: Step-by-step walkthrough
+    stepLabel: Step
+    voice: eve
+    steps:
+      open: Open the dashboard and click Create to start a new item.
+      fill: Enter a short, descriptive title so your team can find it later.
+      save: Click Save. Your new item is ready immediately.
+  ru:
+    title: Создайте первую запись
+    subtitle: Пошаговая инструкция
+    stepLabel: Шаг
+    voice: eve
+    steps:
+      open: Откройте панель управления и нажмите Создать.
+      fill: Введите короткое понятное название, чтобы команда быстро находила запись.
+      save: Нажмите Сохранить — запись сразу появится в списке.

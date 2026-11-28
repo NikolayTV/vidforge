@@ -1,0 +1,19 @@
+{
+  "name": "vidforge",
+  "version": "0.1.0",
+  "description": "Scripted product tutorial videos: Playwright capture + xAI TTS/timestamps + HyperFrames multi-layout rendering + QA",
+  "type": "module",
+  "bin": {
+    "vidforge": "./bin/vidforge.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "doctor": "node ./bin/vidforge.mjs doctor"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "hyperframes": "0.9.104",
+    "playwright-core": "1.65.1",
+    "yaml": "^2.8.0"
+  }
+}

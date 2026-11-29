@@ -133,5 +133,49 @@ describe('builder layout, retiming, safe-zone guard, and HyperFrames invariants'
     assert.equal(motion.camera.at(-1).scale, 1.0)
     assert.ok(html.includes('"shellW":1792,"shellH":1008'))
     assert.ok(!html.includes('id="step-pill-0"'))
+    assert.ok(!html.includes('id="intro-card"'))
+  })
+
+  it('test_intro_step_renders_intro_card_overlay_in_docs_16x9_and_skips_intro_camera_motion', () => {
+    const timeline = {
+      viewport: { width: 1440, height: 810 },
+      viewportMode: 'desktop',
+      fps: 30,
+      steps: [
+        { id: 'intro', startFrame: 0, endFrame: 90 },
+        { id: 'open', startFrame: 90, endFrame: 180 },
+      ],
+      events: [
+        { type: 'focus', stepId: 'intro', frame: 10, x: 400, y: 200 },
+        { type: 'click', stepId: 'open', frame: 110, x: 700, y: 300 },
+      ],
+    }
+    const audio = {
+      steps: {
+        intro: { id: 'intro', duration: 3.0, words: [{ word: 'Intro', start: 0, end: 1 }] },
+        open: { id: 'open', duration: 2.8, words: [{ word: 'Open', start: 0, end: 1 }] },
+      },
+    }
+
+    const schedule = computeSchedule(timeline, audio, 30)
+    const motion = computeMotionKeyframes(schedule, timeline, 'docs-16x9')
+    const html = generateHyperFramesHtml({
+      layoutName: 'docs-16x9',
+      schedule,
+      timeline,
+      cues: [],
+      motion,
+      brand: DEFAULT_BRAND,
+      title: 'Agent at deal stages',
+      subtitle: 'Script, fields, and reminders',
+      stepLabel: 'Step',
+      burnCaptions: false,
+    })
+
+    assert.ok(html.includes('id="intro-card"'))
+    assert.ok(html.includes('Agent at deal stages'))
+    assert.ok(html.includes('"hasIntroCard":true'))
+    assert.equal(motion.cursor.length, 1)
+    assert.equal(motion.cursor[0].stepId, 'open')
   })
 })

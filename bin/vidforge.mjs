@@ -186,6 +186,7 @@ async function main() {
         const qa = runQa(res.mp4, { planPath: res.planPath, draft: Boolean(flags.draft) })
         console.log(`[render:${lang}:${layout}] ${res.mp4} (${qa.report.duration}s, ${qa.report.sizeMb} MB) — QA: ${qa.report.pass ? 'PASS' : 'FAIL'}`)
         if (res.vtt) console.log(`  vtt: ${res.vtt}`)
+        if (res.poster) console.log(`  poster: ${res.poster}`)
         if (!qa.report.pass) {
           for (const c of qa.report.checks.filter(x => !x.pass)) console.error(`  FAIL ${c.name}: ${c.detail}`)
           process.exitCode = 1

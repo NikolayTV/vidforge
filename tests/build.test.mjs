@@ -87,6 +87,51 @@ describe('builder layout, retiming, safe-zone guard, and HyperFrames invariants'
       }
     }
     assert.equal(LAYOUTS['docs-16x9'].defaultBurnCaptions, false)
+    assert.equal(LAYOUTS['docs-16x9'].defaultShowStepPill, false)
     assert.equal(LAYOUTS['social-9x16'].defaultBurnCaptions, true)
+    assert.equal(LAYOUTS['social-9x16'].defaultShowStepPill, true)
+  })
+
+  it('test_docs_16x9_uses_exact_16x9_shell_and_no_yoyo_zoom_between_steps', () => {
+    const timeline = {
+      viewport: { width: 1440, height: 810 },
+      viewportMode: 'desktop',
+      fps: 30,
+      steps: [
+        { id: 's1', startFrame: 0, endFrame: 90 },
+        { id: 's2', startFrame: 90, endFrame: 180 },
+      ],
+      events: [
+        { type: 'click', stepId: 's1', frame: 20, x: 700, y: 300 },
+        { type: 'click', stepId: 's2', frame: 110, x: 720, y: 420 },
+      ],
+    }
+    const audio = {
+      steps: {
+        s1: { id: 's1', duration: 2.8, words: [{ word: 'One', start: 0, end: 1 }] },
+        s2: { id: 's2', duration: 2.8, words: [{ word: 'Two', start: 0, end: 1 }] },
+      },
+    }
+
+    const schedule = computeSchedule(timeline, audio, 30)
+    const motion = computeMotionKeyframes(schedule, timeline, 'docs-16x9')
+    const html = generateHyperFramesHtml({
+      layoutName: 'docs-16x9',
+      schedule,
+      timeline,
+      cues: [],
+      motion,
+      brand: DEFAULT_BRAND,
+      title: 'Demo',
+      subtitle: '',
+      stepLabel: 'Step',
+      burnCaptions: false,
+    })
+
+    const midZoomOuts = motion.camera.slice(1, -1).filter(k => k.scale === 1.0)
+    assert.equal(midZoomOuts.length, 0)
+    assert.equal(motion.camera.at(-1).scale, 1.0)
+    assert.ok(html.includes('"shellW":1792,"shellH":1008'))
+    assert.ok(!html.includes('id="step-pill-0"'))
   })
 })

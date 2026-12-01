@@ -103,6 +103,7 @@ Write `script.yaml` first:
 Write `videos/<slug>/scenario.mjs` using `stage.step(id)`, `stage.click(loc)`, `stage.type(loc, text)`, `stage.focus(loc)`, `stage.cut(fn)`:
 - **Locale-independent selectors:** prefer `data-testid`, semantic CSS structure, `input[type=...]`, `href^="..."` over localized visible button labels so ONE script records RU, EN, and ES UIs!
 - **Clean state:** put pre-recording cleanup in `prepare(stage)` and post-recording off-camera cleanup in `cleanup(stage)` so QA workspaces stay clean.
+- **Pacing is the engine's:** `click`, `type` and `focus` move the cursor at a human speed (longer for longer distances), hover on the target before acting, and leave time to look after it; typing runs at 70 ms per character. One multiplier `pace` (default `1`, larger is slower) in `video.config.mjs` or `--pace` on `record` scales all of it. Per-call `delay`/`afterMs` and `stage.hold` override the engine, so use them only where the picture needs something different.
 - **Rehearse first (5–10 seconds, no encoding):**
 
 ```bash

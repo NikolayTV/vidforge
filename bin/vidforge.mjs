@@ -78,12 +78,12 @@ function printUsage() {
 Usage:
   vidforge doctor [projectDir]
   vidforge voice  <projectDir> --lang ru [--voice eve] [--mock] [--direct] [--no-cache]
-  vidforge record <projectDir> --lang ru [--theme light] [--viewport desktop|mobile] [--rehearsal] [--headed]
+  vidforge record <projectDir> --lang ru [--theme light] [--viewport desktop|mobile] [--rehearsal] [--headed] [--pace 1.0]
   vidforge build  <projectDir> --lang ru [--layout docs-16x9|social-9x16|raw-16x9] [--capture key] [--no-captions] [--sfx] [--music path]
   vidforge render <projectDir> --lang ru [--layout docs-16x9] [--draft] [--out path] [--workers N]
   vidforge qa     <video.mp4> [--plan build/plan-...json]
   vidforge cover  <projectDir> --prompt "..." [--aspect-ratio 16:9] [--out path]
-  vidforge all    <projectDir> --lang ru,en --layout docs-16x9,social-9x16 [--draft] [--mock] [--sfx] [--music path]
+  vidforge all    <projectDir> --lang ru,en --layout docs-16x9,social-9x16 [--draft] [--mock] [--sfx] [--music path] [--pace 1.0]
 `)
 }
 
@@ -133,6 +133,7 @@ async function main() {
       rehearsal: Boolean(flags.rehearsal),
       headed: Boolean(flags.headed),
       nativeActions: Boolean(flags['native-actions']),
+      pace: flags.pace,
     })
     if (res.rehearsal) {
       console.log(`[rehearsal] OK — steps: ${res.steps.join(', ')} (${res.events} UI events)`)
@@ -246,6 +247,7 @@ async function main() {
           theme: flags.theme || 'light',
           viewport: flags.viewport || 'desktop',
           headed: Boolean(flags.headed),
+          pace: flags.pace,
         })
       }
       for (const layout of layouts) {

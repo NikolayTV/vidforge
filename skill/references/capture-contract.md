@@ -32,14 +32,16 @@ One `scenario.mjs` must record every UI language (`ru`, `en`, `es`, ...) without
 |---|---|---|
 | `stage.goto(path)` | Navigate relative to `config.baseUrl` and inject `hideSelectors` CSS | — |
 | `stage.step(id)` | Start narrative beat matching `script.yaml`; automatically holds previous step for `max(actionMs, audioDurationMs + 380ms)` | `steps[]` (`startFrame`, `endFrame`) |
-| `stage.click(locator, opts)` | Wait visible, scroll into view, capture `bbox` + center `(x, y)`, click | `events[]` (`type: "click"`) |
-| `stage.type(locator, text, opts)` | Capture `bbox`, click, type smoothly (`delay: 42ms` or `{ durationMs }` to span a spoken clause) | `events[]` (`type: "type"`) |
-| `stage.focus(locator)` | Capture `bbox` + cursor target without clicking (guides camera zoom) | `events[]` (`type: "focus"`) |
+| `stage.click(locator, opts)` | Wait visible, scroll into view, wait the cursor's travel from the previous event (by distance) plus a short hover, re-measure, capture `bbox` + center `(x, y)` with `travelMs`/`hoverMs`, click, dwell 700 ms (`afterMs` overrides) | `events[]` (`type: "click"`) |
+| `stage.type(locator, text, opts)` | Travel + hover like `click`, capture `bbox`, click, type at 70 ms per character (`delay` overrides, or `{ durationMs }` to span a spoken clause), dwell 500 ms | `events[]` (`type: "type"`) |
+| `stage.focus(locator)` | Travel + hover like `click`, capture `bbox` + cursor target without clicking (guides camera zoom), then rest on it 900 ms | `events[]` (`type: "focus"`) |
 | `stage.at(fraction)` | Wait until `fraction` (`0..1`) of current step's voiceover duration has elapsed (no-op in `--rehearsal`) | — |
 | `stage.whenWord(pattern, fallback, leadMs)` | Sync next action to a spoken word using native xAI word timestamps (no-op in `--rehearsal`) | — |
 | `stage.zoomOut()` | Smoothly pull camera back to `1.0x` overview when context changes | `events[]` (`type: "zoom_out"`) |
-| `stage.cut(async () => ...)` | Excise loading waits/spinners while preserving 350 ms click response | Shifts subsequent frame timestamps |
-| `stage.hold(ms)` | Explicit extra hold if visual transition needs more air | — |
+| `stage.cut(async () => ...)` | Excise loading waits/spinners while preserving 350 ms click response, then keep 400 ms on the loaded screen | Shifts subsequent frame timestamps |
+| `stage.hold(ms)` | Extra hold only where the picture needs more than the engine's pacing gives (e.g. an animation to finish) | — |
+
+All waits above are scaled by one multiplier `pace` (default `1`, larger is slower): `pace` in `video.config.mjs` or `--pace` on `record`/`all`. Rehearsal skips them. The builder moves the overlaid cursor over exactly the recorded `travelMs`, rests it for `hoverMs` before the click, and pans the camera along with that move.
 
 ## 4. Lifecycle hooks
 

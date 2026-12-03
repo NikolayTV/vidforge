@@ -90,12 +90,18 @@ Copy `templates/video.config.example.mjs` to `<product-repo>/videos/video.config
 - `tts` — default xAI model (`xai/grok-tts`), `voiceByLang` (`eve`, `ara`, `rex`, `sal`, `leo`)
 - `effects` — optional `sfx` (`enabled`, `clickRelDb: -14`, `stepRelDb: -16`) and `music` (`enabled`, `file`, `baseDb: -22`, `duckDb: -32`, `fadeOutS: 0.8`)
 
-### 2. Storyboard before coding
+### 2. Storyboard before coding (First-Principles Storytelling)
 
-Write `script.yaml` first:
+Write `script.yaml` first — **never design a tutorial as a menu/button tour**. Derive every script from **first principles**:
+1. **Start from the real-world outcome, not the UI.** Name the one concrete business action the viewer wants to happen (e.g., *a lead lands on stage 1 with a phone number*, *a silent client gets nudged*, *a team member calls back on time*).
+2. **Strip down to the minimum irreducible steps.** Ask *what is the smallest sequence of steps without which that action fails?* Cut decorative statuses, redundant fields, and settings the viewer doesn't need right now.
+3. **Reveal platform features strictly on demand.** Introduce a screen, toggle, or automation only at the exact beat where the workflow breaks without it — *why* before *which button*.
+4. **Always open `docs-16x9` with an `intro` beat (`id: intro`).** Give `title` (2–5 words), `subtitle` (1 crisp line), and 1–2 spoken sentences stating *what we'll accomplish* before showing *how*. In `scenario.mjs`, run `await stage.step('intro', async () => {});` right after the starting page finishes loading so the branded intro card blurs over the real app UI and auto-exports `<slug>-<lang>-poster.jpg` (`1280×720`) on render.
+
+Scope & voice constraints:
 - **Mode A (Feature Review Demo):** include as many steps as the real acceptance flow needs — from 20–40 s for a focused change up to **several minutes** for a complex multi-screen feature. Single language (`ru` by default).
-- **Mode B (Help Center tutorial):** keep focused on **one user goal** (4–6 steps, 20–45 s total) and put every target language (`ru`, `en`, `es`, ...) under `languages.<lang>.steps.<step_id>`.
-- Each step sentence: **10–18 words**, active present tense, says *what to do and why* (not raw button clicks only).
+- **Mode B (Help Center tutorial):** keep focused on **one user goal** (4–6 steps, 25–65 s total depending on concept depth) and put every target language (`ru`, `en`, `es`, ...) under `languages.<lang>.steps.<step_id>`.
+- **Conversational pacing:** `speed: 1.07` (xAI TTS `eve`) gives a crisp, natural delivery; each step sentence should be **10–18 words**, active present tense, explaining the action's purpose (not dryly reciting field labels).
 - Do NOT use em-dashes in short social captions if they split awkwardly; keep punctuation clean so subtitle chunking lands naturally.
 
 ### 3. Write locale-independent `scenario.mjs` and rehearse
